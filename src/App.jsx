@@ -38,7 +38,7 @@ function App() {
             Authorization: `Bearer ${token}`, // Crachá para o servidor
           },
         },
-      });
+      );
       const dados = await resposta.json();
 
       // Se o token for inválido ou expirado, desloga o usuário
@@ -67,11 +67,14 @@ function App() {
     const corpo = isRegistro ? { nome, email, senha } : { email, senha };
 
     try {
-      const resposta = await fetch(`http://localhost:3001/api/auth/${rota}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(corpo),
-      });
+      const resposta = await fetch(
+        `https://financeiro-api-tnzy.onrender.com/api/auth/${rota}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(corpo),
+        },
+      );
 
       const dados = await resposta.json();
 
@@ -107,7 +110,7 @@ function App() {
       if (idEditando) {
         // MODO EDIÇÃO (PUT)
         resposta = await fetch(
-          `http://localhost:3001/api/despesas/${idEditando}`,
+          `https://financeiro-api-tnzy.onrender.com/api/despesas/${idEditando}`,
           {
             method: "PUT",
             headers: {
@@ -119,14 +122,17 @@ function App() {
         );
       } else {
         // MODO CRIAÇÃO (POST)
-        resposta = await fetch("http://localhost:3001/api/despesas", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`, // <--- E aqui também!
+        resposta = await fetch(
+          "https://financeiro-api-tnzy.onrender.com/api/despesas",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`, // <--- E aqui também!
+            },
+            body: JSON.stringify(dados),
           },
-          body: JSON.stringify(dados),
-        });
+        );
       }
 
       if (resposta.ok) {
@@ -158,7 +164,7 @@ function App() {
     if (window.confirm("Deseja realmente excluir?")) {
       try {
         const resposta = await fetch(
-          `http://localhost:3001/api/despesas/${id}`,
+          `https://financeiro-api-tnzy.onrender.com/api/despesas/${id}`,
           {
             method: "DELETE",
             headers: {
