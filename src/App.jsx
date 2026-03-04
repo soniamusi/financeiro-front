@@ -31,9 +31,12 @@ function App() {
   const buscarDespesas = useCallback(async () => {
     if (!token) return;
     try {
-      const resposta = await fetch("http://localhost:3001/api/despesas", {
-        headers: {
-          Authorization: `Bearer ${token}`, // Crachá para o servidor
+      const resposta = await fetch(
+        "https://financeiro-api-tnzy.onrender.com/api/despesas",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`, // Crachá para o servidor
+          },
         },
       });
       const dados = await resposta.json();
