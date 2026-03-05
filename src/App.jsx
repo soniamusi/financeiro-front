@@ -10,11 +10,11 @@ function App() {
   const [filtroMes, setFiltroMes] = useState("Todos");
   const [idEditando, setIdEditando] = useState(null);
 
-  const [token, setToken] = useState(localStorage.getItem("token")); // Tenta pegar o token já salvo
+  const [token, setToken] = useState(localStorage.getItem("token"));
   const [isRegistro, setIsRegistro] = useState(false);
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
-  const [nome, setNome] = useState(""); // Novo campo para o nome no registro
+  const [nome, setNome] = useState("");
   const [usuarioNome, setUsuarioNome] = useState(
     localStorage.getItem("usuarioNome") || "",
   );
@@ -90,7 +90,7 @@ function App() {
         setToken(dados.token);
         setUsuarioNome(dados.nome); // Guarda o nome no estado
         localStorage.setItem("token", dados.token);
-        localStorage.setItem("usuarioNome", dados.nome); // Guarda no navegador
+        localStorage.setItem("usuarioNome", dados.nome); // Salva o nome no localStorage para persistência
       }
     } catch {
       alert("Erro ao conectar com o servidor.");
@@ -115,7 +115,7 @@ function App() {
             method: "PUT",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`, // <--- O "crachá" é obrigatório aqui!
+              Authorization: `Bearer ${token}`, // <--- Aqui é crucial para autenticar a requisição de edição!
             },
             body: JSON.stringify(dados),
           },
@@ -128,7 +128,7 @@ function App() {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
-              Authorization: `Bearer ${token}`, // <--- E aqui também!
+              Authorization: `Bearer ${token}`, // <--- Aqui é crucial para autenticar a requisição de criação!
             },
             body: JSON.stringify(dados),
           },
@@ -158,8 +158,6 @@ function App() {
   const excluirDespesa = async (id) => {
     if (!id)
       return alert("Erro: Esta despesa não possui um ID válido no banco.");
-
-    console.log("Solicitando exclusão da despesa:", id);
 
     if (window.confirm("Deseja realmente excluir?")) {
       try {
@@ -222,7 +220,6 @@ function App() {
 
   // Função para disparar a impressão do navegador (PDF)
   const imprimirRelatorio = () => {
-    // Dá 100ms para o navegador processar o clique antes de abrir a janela de impressão
     setTimeout(() => {
       window.print();
     }, 100);
@@ -230,7 +227,7 @@ function App() {
 
   // Conta quantas despesas existem no filtro atual
   const quantidadeDespesas = despesasFiltradas.length;
-  // Opcional: Calcular a maior despesa do mês para dar um destaque
+
   const maiorDespesa =
     despesasFiltradas.length > 0
       ? Math.max(...despesasFiltradas.map((d) => d.valor || 0))
@@ -250,7 +247,7 @@ function App() {
     return mesNum < 10 ? `0${mesNum}` : `${mesNum}`;
   };
 
-  const totalMesSelecionado = totalFiltrado; // Já temos essa variável
+  const totalMesSelecionado = totalFiltrado;
   const mesAnteriorNum = obterMesAnterior(filtroMes);
   const totalMesAnterior = calcularTotalMes(mesAnteriorNum);
 
@@ -317,7 +314,7 @@ function App() {
           <div className="mini-stats">
             <span>{quantidadeDespesas} lançamentos</span>
             <span className="separador">|</span>
-            <span>Maior gasto: R$ {maiorDespesa.toFixed(2)}</span>
+            <span>Maior gasto: € {maiorDespesa.toFixed(2)}</span>
           </div>
         </div>
         <button onClick={deslogar} className="btn-sair" title="Sair da conta">
@@ -378,7 +375,7 @@ function App() {
       <div className="card-total">
         <span>Total:</span>
         <strong className={totalFiltrado > 500 ? "alerta" : ""}>
-          R${" "}
+          €{" "}
           {totalFiltrado.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
         </strong>
       </div>
@@ -387,7 +384,7 @@ function App() {
           <div className="comparativo-info">
             <span>
               Mês Anterior ({mesAnteriorNum}):{" "}
-              <strong>R$ {totalMesAnterior.toFixed(2)}</strong>
+              <strong>€ {totalMesAnterior.toFixed(2)}</strong>
             </span>
             <div
               className={`status-variacao ${diferenca > 0 ? "gasto-maior" : "gasto-menor"}`}
@@ -400,7 +397,7 @@ function App() {
         </div>
       )}
 
-      {/* Seção de Relatório com Limites (Apenas uma vez aqui) */}
+      {/* Seção de Relatório com Limites */}
       <div className="secao-relatorio no-print">
         <div className="titulo-relatorio">
           <h3>📊 Resumo por Categoria</h3>
@@ -430,8 +427,8 @@ function App() {
                 </div>
 
                 <span className="valor-cat">
-                  R$ {total.toFixed(2)}
-                  <small className="texto-limite"> / R$ {limite}</small>
+                  € {total.toFixed(2)}
+                  <small className="texto-limite"> / € {limite}</small>
                 </span>
 
                 <div className="barra-progresso">
@@ -443,7 +440,7 @@ function App() {
 
                 {ultrapassou && (
                   <span className="mensagem-erro">
-                    Excedeu em R$ {(total - limite).toFixed(2)}
+                    Excedeu em € {(total - limite).toFixed(2)}
                   </span>
                 )}
               </div>
